@@ -1,0 +1,8 @@
+Flask>=2.0.0
+gunicorn
+pandas
+Pillow
+torch
+torchvision
+numpy
+Werkzeug>=2.0.0

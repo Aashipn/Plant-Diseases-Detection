@@ -1,0 +1,324 @@
+<html>
+{% extends 'base.html' %}
+{% block pagetitle %}
+AI Engine
+{% endblock pagetitle %}
+
+{% block body %}
+<div>
+    <div class="container">
+        <!-- For demo purpose -->
+        <div class="row mb-5 text-center text-white">
+            <div class="col-lg-10 mx-auto">
+                <h1 class="display-4" style="padding-top: 2%;font-weight: 400;color: rgb(4, 54, 4);"><b>🍀AI
+                        Engine🍀</b></h1>
+                <p class="lead" style="font-weight: 500;color: black;">Let AI Engine Will Help You To Detect Disease</p>
+            </div>
+        </div>
+        <!-- End -->
+        <div class="row ">
+            <div class="col mx-auto">
+                <div class="p-5 bg-white shadow rounded-lg" style="height: 95%;">
+
+                    <h5><b>Why is it necessary to detect disease in plant ?</b></h5>
+                    <p>Plant diseases affect the growth of their respective species. In addition, some research gaps are
+                        identified from which to obtain greater transparency for detecting diseases in plants, even
+                        before their symptoms appear clearly.
+                        diagnosis is one of the most important aspects of a plant pathologist's training. Without proper
+                        identification of the disease and the disease-causing agent, disease control measures can be a
+                        waste of time and money and can lead to further plant losses. Proper disease diagnosis is
+                        necessary.
+                    </p>
+                </div>
+            </div>
+            <div class="col mx-auto text-center">
+                <div class="p-5 bg-white shadow rounded-lg" style="height: 95%;">
+
+                    <!-- Default bootstrap file upload-->
+
+                    <style>
+                        .upload-box {
+                            border: 2px dashed #28a745;
+                            border-radius: 10px;
+                            padding: 40px 20px;
+                            background-color: #f8f9fa;
+                            transition: all 0.3s ease;
+                            cursor: pointer;
+                        }
+                        .upload-box:hover {
+                            background-color: #e9ecef;
+                            border-color: #218838;
+                        }
+                        .upload-icon {
+                            font-size: 3rem;
+                            color: #28a745;
+                            margin-bottom: 15px;
+                        }
+                        .custom-btn {
+                            border-radius: 20px;
+                            padding: 8px 20px;
+                            font-weight: 500;
+                            margin: 5px;
+                            transition: all 0.3s ease;
+                        }
+                        .btn-choose {
+                            background-color: #28a745;
+                            color: white;
+                            border: none;
+                        }
+                        .btn-choose:hover {
+                            background-color: #218838;
+                            color: white;
+                        }
+                        .btn-camera {
+                            background-color: #17a2b8;
+                            color: white;
+                            border: none;
+                        }
+                        .btn-camera:hover {
+                            background-color: #138496;
+                            color: white;
+                        }
+                        #camera-container {
+                            border-radius: 10px;
+                            overflow: hidden;
+                            margin-top: 15px;
+                            position: relative;
+                        }
+                        #camera-feed {
+                            width: 100%;
+                            border-radius: 10px;
+                            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                        }
+                        .camera-actions {
+                            margin-top: 10px;
+                            display: flex;
+                            justify-content: center;
+                            gap: 10px;
+                        }
+                        #preview {
+                            border-radius: 10px;
+                            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                            margin-top: 15px;
+                        }
+                    </style>
+                    
+                    <form action="/submit" method="POST" enctype="multipart/form-data">
+                        
+                        <style>
+                            .custom-select-modern {
+                                appearance: none;
+                                background-color: white;
+                                border: 2px solid #28a745;
+                                border-radius: 12px;
+                                padding: 12px 20px;
+                                font-size: 1.1rem;
+                                font-weight: 500;
+                                color: #333;
+                                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" width="292.4" height="292.4"><path fill="%2328a745" d="M287 69.4a17.6 17.6 0 0 0-13-5.4H18.4c-5 0-9.3 1.8-12.9 5.4A17.6 17.6 0 0 0 0 82.2c0 5 1.8 9.3 5.4 12.9l128 127.9c3.6 3.6 7.8 5.4 12.8 5.4s9.2-1.8 12.8-5.4L287 95c3.5-3.5 5.4-7.8 5.4-12.8 0-5-1.9-9.2-5.4-12.8z"/></svg>');
+                                background-repeat: no-repeat;
+                                background-position: right 15px top 50%;
+                                background-size: 12px auto;
+                                width: 100%;
+                            }
+                            .custom-select-modern:focus {
+                                outline: none;
+                                box-shadow: 0 0 0 3px rgba(40,167,69,0.3);
+                                border-color: #218838;
+                            }
+                        </style>
+
+                        <!-- Plant Selection Dropdown -->
+                        <div class="form-group text-left mb-4 px-3">
+                            <h5><b><label for="plant_type" style="color: black; background-color: transparent; padding: 0; margin-bottom: 0.5rem; display: inline-block; cursor: default;">Target Plant Type</label></b></h5>
+                            <select name="plant_type" id="plant_type" class="form-control custom-select-modern">
+                                <option value="Auto-Detect">🔍 Auto-Detect Plant</option>
+                                <option value="Apple">🍎 Apple</option>
+                                <option value="Blueberry">🫐 Blueberry</option>
+                                <option value="Cherry">🍒 Cherry</option>
+                                <option value="Corn">🌽 Corn</option>
+                                <option value="Grape">🍇 Grape</option>
+                                <option value="Orange">🍊 Orange</option>
+                                <option value="Peach">🍑 Peach</option>
+                                <option value="Pepper bell">🫑 Pepper bell</option>
+                                <option value="Potato">🥔 Potato</option>
+                                <option value="Raspberry">🍓 Raspberry</option>
+                                <option value="Soybean">🌱 Soybean</option>
+                                <option value="Squash">🎃 Squash</option>
+                                <option value="Strawberry">🍓 Strawberry</option>
+                                <option value="Tomato">🍅 Tomato</option>
+                            </select>
+                            <small class="form-text text-muted mt-2">Selecting your plant helps the AI give a more accurate diagnosis by filtering out incorrect plants.</small>
+                        </div>
+
+                        <div class="upload-box text-center mb-4" id="upload-box">
+                            <div class="upload-icon">
+                                ☁️
+                            </div>
+                            <h5 class="mb-3 text-muted">Click to Upload</h5>
+                            
+                            <input type="file" id="actual-btn" hidden name="image" accept="image/*" />
+                            
+                            <div class="d-flex justify-content-center flex-wrap">
+                                <label for="actual-btn" class="btn custom-btn btn-choose m-1">
+                                    📁 Choose File
+                                </label>
+                                <button type="button" id="camera-btn" class="btn custom-btn btn-camera m-1">
+                                    📷 Open Camera
+                                </button>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <span id="file-chosen" class="font-weight-bold text-success">No file chosen</span>
+                            </div>
+                        </div>
+                    
+                        <!-- Camera feed container (hidden initially) -->
+                        <div id="camera-container" style="display: none;" class="mb-4">
+                            <video id="camera-feed" autoplay playsinline></video>
+                            <div class="camera-actions">
+                                <button type="button" id="capture-btn" class="btn btn-success custom-btn">Capture Photo</button>
+                                <button type="button" id="close-camera-btn" class="btn btn-danger custom-btn">Close Camera</button>
+                            </div>
+                        </div>
+                    
+                        <!-- Preview Image (will show the captured photo) -->
+                        <center>
+                            <img id="preview" src="#" alt="Image Preview" style="display: none; max-width: 100%; max-height: 300px;" class="mb-4" />
+                        </center>
+                    
+                        <h6 class="text-center mb-4 text-muted">
+                            Simply upload your plant's leaf image and then see the magic of AI.
+                        </h6>
+                    
+                        <center>
+                            <button type="submit" class="btn btn-outline-success btn-lg px-5 font-weight-bold" style="border-radius: 30px;">Detect Disease</button>
+                        </center>
+                    </form>
+                    <!-- End -->
+
+                </div>
+            </div>
+            <div class="col mx-auto">
+                <div class="p-5 bg-white shadow rounded-lg" style="height: 95%;">
+                    <h5><b>Prevent Plant Disease follow below steps:</b></h5>
+                    <ol>
+                        <li>Follow Good Sanitation Practices.</li>
+                        <li>Fertilize to Keep Your Plants Healthy.</li>
+                        <li>Inspect Plants for Diseases Before You Bring Them Home.</li>
+                        <li>Allow the Soil to Warm Before Planting.</li>
+                        <li>Ensure a Healthy Vegetable Garden By Rotating Crops.</li>
+                        <li>Provide Good Air Circulation</li>
+                        <li>Remove Diseased Stems and Foliage</li>
+                    </ol>
+                    <a target="_blank" href="https://www.thespruce.com/prevent-plant-diseases-in-your-garden-2539511"
+                        class="mx-2"><button type="button" class="btn btn-outline-success">More info</button></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const actualBtn = document.getElementById('actual-btn');
+    const fileChosen = document.getElementById('file-chosen');
+    const cameraBtn = document.getElementById('camera-btn');
+    const closeCameraBtn = document.getElementById('close-camera-btn');
+    const captureBtn = document.getElementById('capture-btn');
+    const cameraContainer = document.getElementById('camera-container');
+    const cameraFeed = document.getElementById('camera-feed');
+    const preview = document.getElementById('preview');
+    
+    let stream = null;
+    let capturedFile = null;
+
+    actualBtn.addEventListener('change', function () {
+        if (this.files && this.files.length > 0) {
+            fileChosen.textContent = this.files[0].name;
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(this.files[0]);
+            
+            // Close camera if open
+            stopCamera();
+        } else {
+            fileChosen.textContent = 'No file chosen';
+            preview.style.display = 'none';
+        }
+    });
+
+    cameraBtn.addEventListener('click', function () {
+        cameraContainer.style.display = 'block';
+        preview.style.display = 'none';
+        startCamera();
+    });
+
+    closeCameraBtn.addEventListener('click', function () {
+        stopCamera();
+    });
+
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            cameraFeed.srcObject = stream;
+        } catch (err) {
+            console.error('Error accessing the camera: ', err);
+            alert('Error accessing the camera. Please make sure you have granted camera permissions.');
+            cameraContainer.style.display = 'none';
+        }
+    }
+
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        cameraContainer.style.display = 'none';
+        cameraFeed.srcObject = null;
+    }
+
+    captureBtn.addEventListener('click', function () {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = cameraFeed.videoWidth;
+        canvas.height = cameraFeed.videoHeight;
+        ctx.drawImage(cameraFeed, 0, 0, canvas.width, canvas.height);
+        
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        const imageBlob = dataURItoBlob(dataUrl);
+        capturedFile = new File([imageBlob], "camera_capture.jpg", { type: 'image/jpeg' });
+        
+        // Put the file into the file input
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(capturedFile);
+        actualBtn.files = dataTransfer.files;
+        
+        fileChosen.textContent = capturedFile.name;
+        preview.src = dataUrl;
+        preview.style.display = 'block';
+        
+        stopCamera();
+    });
+
+    function dataURItoBlob(dataURI) {
+        const byteString = atob(dataURI.split(',')[1]);
+        const arrayBuffer = new ArrayBuffer(byteString.length);
+        const uintArray = new Uint8Array(arrayBuffer);
+        for (let i = 0; i < byteString.length; i++) {
+            uintArray[i] = byteString.charCodeAt(i);
+        }
+        return new Blob([uintArray], { type: 'image/jpeg' });
+    }
+
+
+</script>
+
+{% endblock body %}

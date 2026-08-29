@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% block pagetitle %}
+Real-Time Disease Detection
+{% endblock pagetitle %}
+{% block body %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div class="container mt-4 mb-5">
+    <style>
+        .custom-select-modern {
+            appearance: none;
+            background-color: white;
+            border: 2px solid #28a745;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #333;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" width="292.4" height="292.4"><path fill="%2328a745" d="M287 69.4a17.6 17.6 0 0 0-13-5.4H18.4c-5 0-9.3 1.8-12.9 5.4A17.6 17.6 0 0 0 0 82.2c0 5 1.8 9.3 5.4 12.9l128 127.9c3.6 3.6 7.8 5.4 12.8 5.4s9.2-1.8 12.8-5.4L287 95c3.5-3.5 5.4-7.8 5.4-12.8 0-5-1.9-9.2-5.4-12.8z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: 12px auto;
+        }
+        .custom-select-modern:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(40,167,69,0.3);
+            border-color: #218838;
+        }
+    </style>
+    <div class="row text-center mb-4">
+        <h2 class="display-5" style="color: white; font-weight: bold;">Live Plant Analysis Dashboard</h2>
+        <p style="color: #f1f3f5;">Hold a leaf in front of the camera to analyze it in real-time.</p>
+        
+        <div class="col-md-6 mx-auto mt-3">
+            <h5><b><label for="plant_type_realtime" style="color: white; background-color: transparent; padding: 0; margin-bottom: 0.5rem; display: inline-block; cursor: default;">Target Plant Type</label></b></h5>
+            <select id="plant_type_realtime" class="form-control form-control-lg custom-select-modern w-75 mx-auto">
+                <option value="Auto-Detect">🔍 Auto-Detect Plant</option>
+                <option value="Apple">🍎 Apple</option>
+                <option value="Blueberry">🫐 Blueberry</option>
+                <option value="Cherry">🍒 Cherry</option>
+                <option value="Corn">🌽 Corn</option>
+                <option value="Grape">🍇 Grape</option>
+                <option value="Orange">🍊 Orange</option>
+                <option value="Peach">🍑 Peach</option>
+                <option value="Pepper bell">🫑 Pepper bell</option>
+                <option value="Potato">🥔 Potato</option>
+                <option value="Raspberry">🍓 Raspberry</option>
+                <option value="Soybean">🌱 Soybean</option>
+                <option value="Squash">🎃 Squash</option>
+                <option value="Strawberry">🍓 Strawberry</option>
+                <option value="Tomato">🍅 Tomato</option>
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <!-- Camera Feed Column -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow rounded-lg border-0" style="height: 100%;">
+                <div class="card-header bg-dark text-white text-center">
+                    <h5 class="mb-0">Webcam Feed</h5>
+                </div>
+                <div class="card-body p-0 position-relative" style="background: #000; border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem;">
+                    <video id="videoElement" autoplay playsinline style="width: 100%; height: auto; display: block; border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem;"></video>
+                    <!-- Loading overlay -->
+                    <div id="loadingOverlay" class="position-absolute w-100 h-100 d-flex justify-content-center align-items-center" style="top:0; left:0; background: rgba(0,0,0,0.5); z-index: 10;">
+                        <div class="spinner-border text-light" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="sr-only"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <button id="toggleCamera" class="btn btn-primary rounded-pill btn-lg w-50">Start Camera</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Column -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow rounded-lg border-0" style="height: 100%;">
+                <div class="card-header bg-success text-white text-center">
+                    <h5 class="mb-0">Deep Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <h4 id="primaryResult" class="text-center text-success mb-3" style="font-weight: bold;">Waiting for input...</h4>
+                    
+                    <div class="mb-4">
+                        <canvas id="confidenceChart" height="180"></canvas>
+                    </div>
+
+                    <div id="remedySection" style="display: none;">
+                        <h5 class="text-secondary border-bottom pb-2">Treatment & Prevention</h5>
+                        <p id="preventionText" class="text-muted" style="font-size: 0.95rem;"></p>
+                        
+                        <div id="supplementInfo" class="mt-3 p-3 bg-light rounded shadow-sm border-start border-success border-4">
+                            <h6 class="text-primary mb-1">Recommended Supplement:</h6>
+                            <span id="supplementName" class="font-weight-bold text-dark"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<canvas id="canvasElement" style="display: none;"></canvas>
+
+<script>
+    const video = document.getElementById('videoElement');
+    const canvas = document.getElementById('canvasElement');
+    const toggleCameraBtn = document.getElementById('toggleCamera');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const primaryResult = document.getElementById('primaryResult');
+    const remedySection = document.getElementById('remedySection');
+    const preventionText = document.getElementById('preventionText');
+    const supplementInfo = document.getElementById('supplementInfo');
+    const supplementName = document.getElementById('supplementName');
+    const plantTypeDropdown = document.getElementById('plant_type_realtime');
+    
+    let stream = null;
+    let analysisInterval = null;
+    let isProcessing = false;
+
+    // Chart.js Setup
+    const ctx = document.getElementById('confidenceChart').getContext('2d');
+    const confidenceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Prediction 1', 'Prediction 2', 'Prediction 3'],
+            datasets: [{
+                label: 'Confidence (%)',
+                data: [0, 0, 0],
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.7)',  // success green
+                    'rgba(255, 193, 7, 0.7)',  // warning yellow
+                    'rgba(220, 53, 69, 0.7)'   // danger red
+                ],
+                borderColor: [
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(220, 53, 69, 1)'
+                ],
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            },
+            animation: {
+                duration: 300 // Faster animation for real-time feel
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    toggleCameraBtn.addEventListener('click', async () => {
+        if (stream) {
+            // Stop camera
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+            video.srcObject = null;
+            toggleCameraBtn.textContent = 'Start Camera';
+            toggleCameraBtn.classList.replace('btn-danger', 'btn-primary');
+            loadingOverlay.style.display = 'flex';
+            clearInterval(analysisInterval);
+            primaryResult.textContent = "Waiting for input...";
+        } else {
+            // Start camera
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+                toggleCameraBtn.textContent = 'Stop Camera';
+                toggleCameraBtn.classList.replace('btn-primary', 'btn-danger');
+                
+                video.onloadedmetadata = () => {
+                    loadingOverlay.style.display = 'none';
+                    // Start processing loop (every 1 second)
+                    analysisInterval = setInterval(processFrame, 1000);
+                };
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                alert("Could not access camera. Please ensure permissions are granted.");
+            }
+        }
+    });
+
+    async function processFrame() {
+        if (!stream || isProcessing) return;
+        isProcessing = true;
+
+        // Set canvas dimensions to match video stream
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        const context = canvas.getContext('2d');
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Get Base64 image
+        const imageData = canvas.toDataURL('image/jpeg', 0.8);
+        const selectedPlant = plantTypeDropdown.value;
+
+        try {
+            const response = await fetch('/predict_frame', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ image_data: imageData, plant_type: selectedPlant })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success && result.predictions) {
+                updateDashboard(result.predictions);
+            }
+        } catch (error) {
+            console.error("Error sending frame:", error);
+        } finally {
+            isProcessing = false;
+        }
+    }
+
+    function formatDiseaseName(name) {
+        return name.replace(/___/g, ' - ').replace(/_/g, ' ');
+    }
+
+    function updateDashboard(predictions) {
+        if (predictions.length === 0) return;
+
+        const topPred = predictions[0];
+        
+        // Update Primary Result text
+        primaryResult.textContent = formatDiseaseName(topPred.disease_name) + ` (${topPred.probability}%)`;
+        
+        if (topPred.disease_name.toLowerCase().includes("healthy")) {
+            primaryResult.className = "text-center text-success mb-3";
+        } else {
+            primaryResult.className = "text-center text-danger mb-3";
+        }
+        
+        // Update Chart
+        confidenceChart.data.labels = predictions.map(p => {
+            let n = formatDiseaseName(p.disease_name);
+            return n.length > 20 ? n.substring(0, 20) + '...' : n;
+        });
+        confidenceChart.data.datasets[0].data = predictions.map(p => p.probability);
+        confidenceChart.update();
+
+        // Update Remedy
+        remedySection.style.display = 'block';
+        preventionText.innerHTML = topPred.prevent || "No specific prevention steps listed.";
+        
+        if (topPred.supplement_name && topPred.supplement_name !== 'None' && topPred.supplement_name !== 'nan') {
+            supplementInfo.style.display = 'block';
+            supplementName.textContent = topPred.supplement_name;
+        } else {
+            supplementInfo.style.display = 'none';
+        }
+    }
+</script>
+{% endblock body %}
